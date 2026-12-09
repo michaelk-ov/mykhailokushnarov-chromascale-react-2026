@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClampCalculator } from './components/ClampCalculator'
+import { ColorConverter } from './components/ColorConverter'
 import { PxRemConverter } from './components/PxRemConverter'
 import styles from './App.module.css'
 
@@ -123,16 +124,7 @@ function App() {
         <section className={styles.workspaceCard} aria-label="Робоча область">
           {activeTab === 'units' && <PxRemConverter />}
           {activeTab === 'clamp' && <ClampCalculator />}
-          {activeTab === 'color' && (
-            <div className={styles.placeholderCard}>
-              <h2 className={styles.placeholderTitle}>
-                Конвертер кольорів (HEX / RGB / HSL)
-              </h2>
-              <p className={styles.placeholderText}>
-                Модуль у розробці в межах наступної задачі (Issue #5).
-              </p>
-            </div>
-          )}
+          {activeTab === 'color' && <ColorConverter />}
         </section>
       </main>
 

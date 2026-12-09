@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ClampCalculator } from './components/ClampCalculator'
 import { ColorConverter } from './components/ColorConverter'
+import { HistoryList } from './components/HistoryList'
 import { PxRemConverter } from './components/PxRemConverter'
 import styles from './App.module.css'
 
 const THEME_STORAGE_KEY = 'chromascale-theme'
+const HISTORY_STORAGE_KEY = 'chromascale-history'
+const MAX_HISTORY_ITEMS = 12
 
 const TABS = [
   { id: 'units', tag: 'UNITS', label: 'Конвертер одиниць' },
@@ -18,6 +21,19 @@ function getInitialTheme() {
     return savedTheme
   }
   return 'dark'
+}
+
+function getInitialHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY)
+    if (!raw) {
+      return []
+    }
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY_ITEMS) : []
+  } catch {
+    return []
+  }
 }
 
 function ThemeIcon({ theme }) {
@@ -60,14 +76,61 @@ function ThemeIcon({ theme }) {
 function App() {
   const [theme, setTheme] = useState(getInitialTheme)
   const [activeTab, setActiveTab] = useState('units')
+  const [history, setHistory] = useState(getInitialHistory)
+  const [restoredPayloads, setRestoredPayloads] = useState({
+    units: { key: 0, state: null },
+    clamp: { key: 0, state: null },
+    color: { key: 0, state: null },
+  })
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   }, [theme])
 
+  useEffect(() => {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
+  }, [history])
+
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'))
+  }
+
+  const handleSaveHistory = (entry) => {
+    const newItem = {
+      ...entry,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    }
+
+    setHistory((prev) => {
+      const deduplicated = prev.filter(
+        (item) =>
+          !(item.type === newItem.type && item.title === newItem.title),
+      )
+      return [newItem, ...deduplicated].slice(0, MAX_HISTORY_ITEMS)
+    })
+  }
+
+  const handleRestoreHistory = (item) => {
+    if (!item || !item.type) {
+      return
+    }
+    setActiveTab(item.type)
+    setRestoredPayloads((prev) => ({
+      ...prev,
+      [item.type]: {
+        key: prev[item.type].key + 1,
+        state: item.payload || null,
+      },
+    }))
+  }
+
+  const handleRemoveHistory = (id) => {
+    setHistory((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const handleClearHistory = () => {
+    setHistory([])
   }
 
   return (
@@ -76,7 +139,7 @@ function App() {
         <div className={styles.brandMark}>ChromaScale</div>
 
         <div className={styles.topActions}>
-          <span className={styles.versionTag}>v0.2.0 · mvp</span>
+          <span className={styles.versionTag}>v1.0.0 · mvp</span>
           <button
             type="button"
             className={styles.themeButton}
@@ -122,10 +185,35 @@ function App() {
         </nav>
 
         <section className={styles.workspaceCard} aria-label="Робоча область">
-          {activeTab === 'units' && <PxRemConverter />}
-          {activeTab === 'clamp' && <ClampCalculator />}
-          {activeTab === 'color' && <ColorConverter />}
+          {activeTab === 'units' && (
+            <PxRemConverter
+              key={restoredPayloads.units.key}
+              initialState={restoredPayloads.units.state}
+              onSaveHistory={handleSaveHistory}
+            />
+          )}
+          {activeTab === 'clamp' && (
+            <ClampCalculator
+              key={restoredPayloads.clamp.key}
+              initialState={restoredPayloads.clamp.state}
+              onSaveHistory={handleSaveHistory}
+            />
+          )}
+          {activeTab === 'color' && (
+            <ColorConverter
+              key={restoredPayloads.color.key}
+              initialState={restoredPayloads.color.state}
+              onSaveHistory={handleSaveHistory}
+            />
+          )}
         </section>
+
+        <HistoryList
+          items={history}
+          onRestore={handleRestoreHistory}
+          onRemove={handleRemoveHistory}
+          onClear={handleClearHistory}
+        />
       </main>
 
       <footer className={styles.footer}>

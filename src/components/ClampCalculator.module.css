@@ -105,6 +105,12 @@
   color: #f87171;
 }
 
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .copyButton {
   padding: 0.48rem 0.9rem;
   border: 1px solid var(--border-color);
@@ -126,6 +132,28 @@
 }
 
 .copyButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.saveButton {
+  padding: 0.48rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.saveButton:hover {
+  background-color: var(--bg-elevated);
+}
+
+.saveButton:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }

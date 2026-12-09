@@ -32,7 +32,7 @@ const CLAMP_PRESETS = [
   },
 ]
 
-export function ClampCalculator() {
+export function ClampCalculator({ initialState, onSaveHistory }) {
   const minSizeId = useId()
   const maxSizeId = useId()
   const minVpId = useId()
@@ -40,22 +40,31 @@ export function ClampCalculator() {
   const baseId = useId()
   const sliderId = useId()
 
-  const [minSize, setMinSize] = useState('24')
-  const [maxSize, setMaxSize] = useState('48')
-  const [minViewport, setMinViewport] = useState('360')
-  const [maxViewport, setMaxViewport] = useState('1280')
+  const [minSize, setMinSize] = useState(initialState?.minSize ?? '24')
+  const [maxSize, setMaxSize] = useState(initialState?.maxSize ?? '48')
+  const [minViewport, setMinViewport] = useState(
+    initialState?.minViewport ?? '360',
+  )
+  const [maxViewport, setMaxViewport] = useState(
+    initialState?.maxViewport ?? '1280',
+  )
   const [baseFontSize, setBaseFontSize] = useState(
-    String(DEFAULT_BASE_FONT_SIZE),
+    initialState?.baseFontSize ?? String(DEFAULT_BASE_FONT_SIZE),
   )
   const [viewportPreview, setViewportPreview] = useState(820)
   const [copied, setCopied] = useState(false)
+  const [savedNotice, setSavedNotice] = useState(false)
 
   const copyTimerRef = useRef(null)
+  const saveTimerRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current)
+      }
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current)
       }
     }
   }, [])
@@ -104,6 +113,32 @@ export function ClampCalculator() {
     } catch {
       setCopied(false)
     }
+  }
+
+  const handleSave = () => {
+    if (!clampResult.valid || !onSaveHistory) {
+      return
+    }
+    onSaveHistory({
+      type: 'clamp',
+      title: clampResult.css,
+      subtitle: `${minSize}px–${maxSize}px · ${minViewport}px–${maxViewport}px`,
+      copyValue: clampResult.css,
+      payload: {
+        minSize,
+        maxSize,
+        minViewport,
+        maxViewport,
+        baseFontSize,
+      },
+    })
+    setSavedNotice(true)
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+    }
+    saveTimerRef.current = setTimeout(() => {
+      setSavedNotice(false)
+    }, 1400)
   }
 
   const visualSamplePx =
@@ -213,14 +248,24 @@ export function ClampCalculator() {
           </p>
         )}
 
-        <button
-          type="button"
-          className={styles.copyButton}
-          disabled={!clampResult.valid}
-          onClick={handleCopyCss}
-        >
-          {copied ? 'Скопійовано' : 'Копіювати clamp()'}
-        </button>
+        <div className={styles.resultActions}>
+          <button
+            type="button"
+            className={styles.copyButton}
+            disabled={!clampResult.valid}
+            onClick={handleCopyCss}
+          >
+            {copied ? 'Скопійовано' : 'Копіювати clamp()'}
+          </button>
+          <button
+            type="button"
+            className={styles.saveButton}
+            disabled={!clampResult.valid}
+            onClick={handleSave}
+          >
+            {savedNotice ? 'Збережено' : 'Зберегти в історію'}
+          </button>
+        </div>
       </div>
 
       <div className={styles.simulatorBox}>

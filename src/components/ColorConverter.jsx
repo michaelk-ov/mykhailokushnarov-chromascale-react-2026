@@ -23,27 +23,35 @@ const COLOR_PRESETS = [
 
 const INITIAL_HEX = '#8AB4F8'
 const INITIAL_RGB = hexToRgb(INITIAL_HEX)
-const INITIAL_HSL = rgbToHsl(INITIAL_RGB)
 
-export function ColorConverter() {
+export function ColorConverter({ initialState, onSaveHistory }) {
   const pickerId = useId()
   const hexId = useId()
   const rgbId = useId()
   const hslId = useId()
 
-  const [currentHex, setCurrentHex] = useState(INITIAL_HEX)
-  const [hexInput, setHexInput] = useState(INITIAL_HEX)
-  const [rgbInput, setRgbInput] = useState(formatRgb(INITIAL_RGB))
-  const [hslInput, setHslInput] = useState(formatHsl(INITIAL_HSL))
+  const startHex = normalizeHex(initialState?.hex ?? INITIAL_HEX) || INITIAL_HEX
+  const startRgb = hexToRgb(startHex) || INITIAL_RGB
+  const startHsl = rgbToHsl(startRgb)
+
+  const [currentHex, setCurrentHex] = useState(startHex)
+  const [hexInput, setHexInput] = useState(startHex)
+  const [rgbInput, setRgbInput] = useState(formatRgb(startRgb))
+  const [hslInput, setHslInput] = useState(formatHsl(startHsl))
   const [invalidField, setInvalidField] = useState('')
   const [copiedKey, setCopiedKey] = useState('')
+  const [savedNotice, setSavedNotice] = useState(false)
 
   const copyTimerRef = useRef(null)
+  const saveTimerRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current)
+      }
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current)
       }
     }
   }, [])
@@ -128,6 +136,29 @@ export function ColorConverter() {
   const activeRgb = hexToRgb(currentHex) || INITIAL_RGB
   const activeHsl = rgbToHsl(activeRgb)
   const contrast = getContrastSummary(activeRgb)
+
+  const handleSave = () => {
+    if (!onSaveHistory) {
+      return
+    }
+    onSaveHistory({
+      type: 'color',
+      title: `${currentHex} · ${formatRgb(activeRgb)}`,
+      subtitle: `${formatHsl(activeHsl)} · WCAG ${contrast.recommendedText}`,
+      copyValue: currentHex,
+      swatchColor: currentHex,
+      payload: {
+        hex: currentHex,
+      },
+    })
+    setSavedNotice(true)
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+    }
+    saveTimerRef.current = setTimeout(() => {
+      setSavedNotice(false)
+    }, 1400)
+  }
 
   return (
     <div className={styles.panel}>
@@ -295,6 +326,14 @@ export function ColorConverter() {
           <p className={styles.recommendation}>
             Рекомендований колір тексту: {contrast.recommendedText}
           </p>
+
+          <button
+            type="button"
+            className={styles.saveButton}
+            onClick={handleSave}
+          >
+            {savedNotice ? 'Збережено' : 'Зберегти в історію'}
+          </button>
         </div>
       </div>
     </div>

@@ -10,22 +10,29 @@ import styles from './PxRemConverter.module.css'
 
 const BASE_PRESETS = [14, 16, 18, 20]
 
-export function PxRemConverter() {
+export function PxRemConverter({ initialState, onSaveHistory }) {
   const baseInputId = useId()
   const pxInputId = useId()
   const remInputId = useId()
 
-  const [baseValue, setBaseValue] = useState(String(DEFAULT_BASE_FONT_SIZE))
-  const [pxValue, setPxValue] = useState('24')
-  const [remValue, setRemValue] = useState('1.5')
+  const [baseValue, setBaseValue] = useState(
+    initialState?.baseValue ?? String(DEFAULT_BASE_FONT_SIZE),
+  )
+  const [pxValue, setPxValue] = useState(initialState?.pxValue ?? '24')
+  const [remValue, setRemValue] = useState(initialState?.remValue ?? '1.5')
   const [copiedKey, setCopiedKey] = useState('')
+  const [savedNotice, setSavedNotice] = useState(false)
 
   const copyTimerRef = useRef(null)
+  const saveTimerRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current)
+      }
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current)
       }
     }
   }, [])
@@ -105,6 +112,30 @@ export function PxRemConverter() {
       ? `${formatNumber(Number(remValue), 4)}em`
       : ''
 
+  const handleSave = () => {
+    if (!isBaseValid || !isPxValid || !remFormatted || !onSaveHistory) {
+      return
+    }
+    onSaveHistory({
+      type: 'units',
+      title: `${pxFormatted} = ${remFormatted}`,
+      subtitle: `Base: ${formatNumber(parsedBase, 2)}px · ${emFormatted}`,
+      copyValue: remFormatted,
+      payload: {
+        baseValue,
+        pxValue,
+        remValue,
+      },
+    })
+    setSavedNotice(true)
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+    }
+    saveTimerRef.current = setTimeout(() => {
+      setSavedNotice(false)
+    }, 1400)
+  }
+
   return (
     <div className={styles.panel}>
       <div className={styles.topRow}>
@@ -138,6 +169,15 @@ export function PxRemConverter() {
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className={styles.saveButton}
+          disabled={!isBaseValid || !isPxValid || !remFormatted}
+          onClick={handleSave}
+        >
+          {savedNotice ? 'Збережено' : 'Зберегти в історію'}
+        </button>
       </div>
 
       {!isBaseValid && (

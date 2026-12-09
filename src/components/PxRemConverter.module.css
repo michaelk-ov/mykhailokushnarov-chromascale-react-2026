@@ -84,6 +84,30 @@
   color: var(--accent);
 }
 
+.saveButton {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    transform 0.08s ease;
+}
+
+.saveButton:hover {
+  background-color: var(--bg-elevated);
+}
+
+.saveButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .converterGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

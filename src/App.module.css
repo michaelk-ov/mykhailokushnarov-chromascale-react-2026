@@ -66,16 +66,17 @@
   outline-offset: 2px;
 }
 
-.heroSection {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: center;
-  padding: 2.75rem 0 2.25rem;
+.introHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+  padding: 2rem 0 1.5rem;
 }
 
 .heroEyebrow {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.45rem;
   font-family: var(--font-mono), monospace;
   font-size: 0.74rem;
   font-weight: 500;
@@ -84,9 +85,9 @@
 }
 
 .heroTitle {
-  margin: 0 0 1rem -0.04em;
+  margin: 0 0 0.55rem -0.04em;
   font-family: var(--font-sans), sans-serif;
-  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -95,364 +96,84 @@
 
 .heroLead {
   margin: 0;
-  max-width: 50ch;
-  font-size: 1rem;
+  max-width: 58ch;
+  font-size: 0.96rem;
   color: var(--text-secondary);
 }
 
-.inlineCode {
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
-  background-color: var(--bg-surface);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.88em;
-  color: var(--text-primary);
-}
-
-.specPanel {
-  padding: 1.2rem 1.3rem;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background-color: var(--bg-surface);
-}
-
-.specHeading {
-  margin: 0 0 0.8rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--border-color);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.specList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.tabBar {
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.specRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  font-size: 0.88rem;
-}
-
-.specKey {
-  color: var(--text-secondary);
-}
-
-.specValue {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.82rem;
-  color: var(--text-primary);
-  text-align: right;
-}
-
-.paletteSection {
-  padding: 1.25rem 0 2.25rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.paletteHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.paletteLabel {
-  margin: 0;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.paletteHint {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.74rem;
-  color: var(--text-secondary);
-}
-
-.paletteGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.swatchCard {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0.55rem;
+  padding-bottom: 1.25rem;
+}
+
+.tabButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.95rem;
   border: 1px solid var(--border-color);
   border-radius: 4px;
   background-color: var(--bg-surface);
-  text-align: left;
+  color: var(--text-secondary);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
   cursor: pointer;
   transition:
     border-color 0.12s ease,
-    background-color 0.12s ease,
-    transform 0.08s ease;
+    color 0.12s ease,
+    background-color 0.12s ease;
 }
 
-.swatchCard:hover {
+.tabButton:hover {
   border-color: var(--accent);
-  background-color: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
-.swatchCard:active {
-  transform: translateY(1px);
-}
-
-.swatchCard:focus-visible {
+.tabButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.swatchColor {
-  width: 100%;
-  height: 28px;
-  border-radius: 2px;
-  border: 1px solid var(--border-color);
-}
-
-.swatchMeta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.35rem;
-  width: 100%;
-}
-
-.swatchName {
-  font-size: 0.78rem;
-  font-weight: 600;
+.tabActive {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
   color: var(--text-primary);
 }
 
-.swatchCode {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-}
-
-.swatchCopied {
+.tabTag {
   font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   color: var(--accent);
 }
 
-.sectionBlock {
-  padding: 2.25rem 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.sectionBlockClean {
-  padding: 2.25rem 0 2rem;
-}
-
-.sectionTitle {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.roadmapList {
+.workspaceCard {
+  padding: 1.5rem;
   border: 1px solid var(--border-color);
   border-radius: 4px;
   background-color: var(--bg-surface);
-  overflow: hidden;
 }
 
-.roadmapRow {
-  display: grid;
-  grid-template-columns: 5.25rem minmax(0, 1.35fr) 12.5rem;
-  gap: 1.5rem;
-  align-items: center;
-  padding: 1.15rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
-  transition: background-color 0.12s ease;
-}
-
-.roadmapRow:last-child {
-  border-bottom: none;
-}
-
-.roadmapRow:hover {
-  background-color: var(--bg-elevated);
-}
-
-.rowTag {
-  place-self: start;
-  margin-top: 0.15rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  background-color: var(--bg-page);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-}
-
-.rowMain {
+.placeholderCard {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.5rem;
+  padding: 1.25rem 0;
 }
 
-.rowTitle {
+.placeholderTitle {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.rowSyntax {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
-  color: var(--accent);
-}
-
-.rowDescription {
-  margin: 0.2rem 0 0;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-
-.rowPreview {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.scaleSpecimen {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-  font-family: var(--font-sans), sans-serif;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.scaleStepSm {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.scaleStepMd {
-  font-size: 1rem;
-}
-
-.scaleStepLg {
-  font-size: 1.45rem;
-  color: var(--accent);
-}
-
-.miniSwatches {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.miniSwatch {
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  border: 1px solid var(--border-color);
-}
-
-.clampRuler {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  width: 100%;
-  max-width: 185px;
-}
-
-.clampTrack {
-  position: relative;
-  height: 4px;
-  border-radius: 2px;
-  background-color: var(--border-color);
-}
-
-.clampFill {
-  position: absolute;
-  inset: 0 22% 0 18%;
-  border-radius: 2px;
-  background-color: var(--accent);
-}
-
-.clampLabels {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-}
-
-.setupGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem;
-}
-
-.setupColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.setupLabel {
+.placeholderText {
   margin: 0;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.92rem;
   color: var(--text-secondary);
-}
-
-.treeList {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-color);
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.82rem;
-}
-
-.treeItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-primary);
-}
-
-.treeNote {
-  color: var(--text-secondary);
-  text-align: right;
 }
 
 .footer {
@@ -460,36 +181,17 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding-top: 1.5rem;
+  margin-top: 2.25rem;
+  padding-top: 1.35rem;
   border-top: 1px solid var(--border-color);
   font-family: var(--font-mono), monospace;
   font-size: 0.76rem;
   color: var(--text-secondary);
 }
 
-@media (width <= 860px) {
-  .heroSection {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 2rem 0 1.75rem;
-  }
-
-  .paletteGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .roadmapRow {
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-  }
-
-  .rowPreview {
-    justify-content: flex-start;
-  }
-
-  .setupGrid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
+@media (width <= 640px) {
+  .workspaceCard {
+    padding: 1.1rem;
   }
 
   .footer {
